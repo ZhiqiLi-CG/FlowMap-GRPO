@@ -11,7 +11,13 @@ case "$TASK" in
   *) echo "TASK must be ocr, pickscore, geneval or three_rewards." >&2; exit 2 ;;
 esac
 CONFIG="${CONFIG:-anyflow_sd35_${TASK}_warmup10}"
-MAX_TRAIN_STEPS="${MAX_TRAIN_STEPS:-1000}"
+# Paper checkpoints: OCR step 1000, PickScore step 1500, GenEval step 1220.
+case "$TASK" in
+  pickscore) DEFAULT_STEPS=1500 ;;
+  geneval) DEFAULT_STEPS=1220 ;;
+  *) DEFAULT_STEPS=1000 ;;
+esac
+MAX_TRAIN_STEPS="${MAX_TRAIN_STEPS:-$DEFAULT_STEPS}"
 
 export SD35_PATH="${SD35_PATH:-stabilityai/stable-diffusion-3.5-medium}"
 export ANYFLOW_SD35_LORA_DIR="${ANYFLOW_SD35_LORA_DIR:-$PWD/checkpoints/MeanFlowNFT_hf}"

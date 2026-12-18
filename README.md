@@ -193,8 +193,20 @@ TASK=geneval   bash scripts/launch/anyflow_sd35_flowmap_grpo.sh   # GenEval envi
 TASK=three_rewards bash scripts/launch/anyflow_sd35_flowmap_grpo.sh  # GenEval environment plus PaddleOCR
 ```
 
-The script stops after `MAX_TRAIN_STEPS` optimizer steps (default 1000). The paper runs: OCR 1000 steps, PickScore
-1500 steps, GenEval reported at step 1220.
+### Training steps
+
+Each script stops at the optimizer step of the checkpoint evaluated in the paper. One epoch is 48 prompt groups of
+24 images and gives two optimizer steps.
+
+| Reward | FLUX.1-lite MeanFlow | FLUX.1-lite sCM | SD3.5-Medium AnyFlow |
+| --- | ---: | ---: | ---: |
+| OCR | 800 | 700 | 1000 |
+| PickScore | 1500 | 1500 | 1500 |
+| GenEval | 1000 | 1000 | 1220 |
+| OCR 0.7 + PickScore 0.3 | 1000 | 1000 | n/a |
+
+`MAX_TRAIN_STEPS=<n>` sets another step and `MAX_TRAIN_STEPS=0` trains without a limit. The reported numbers use
+the EMA weights of the checkpoint at that step.
 
 ### Common options
 
@@ -202,7 +214,7 @@ The script stops after `MAX_TRAIN_STEPS` optimizer steps (default 1000). The pap
 | --- | --- | --- |
 | `RESUME_FROM` | checkpoint directory to resume from (LoRA, optimizer and trainer state) | all scripts except `scm_geneval` |
 | `LORA_PATH` | start from an external LoRA instead of the base model | MeanFlow scripts, sCM OCR / PickScore / OCR + PickScore |
-| `MAX_TRAIN_STEPS` | stop after this many optimizer steps | MeanFlow scripts, `scm_ocr_pickscore`, `anyflow_sd35` |
+| `MAX_TRAIN_STEPS` | stop after this many optimizer steps (default: the paper's step, see above; 0 = no limit) | all scripts |
 | `CONFIG` | another entry: `config/<file>.py:<name>` for the sCM scripts, the entry name for `anyflow_sd35` | sCM scripts, `anyflow_sd35` |
 | `FLOWMAP_GRPO_OUTPUT_ROOT` | where runs are written (`REWARD_RUNTIME_ROOT` for `scm_geneval`, `ANYFLOW_SD35_OUTPUT_ROOT` for `anyflow_sd35`) | |
 | `GENEVAL_MMDET_CONFIG`, `GENEVAL_MASK2FORMER_CHECKPOINT`, `GENEVAL_CLIP_CKPT` | GenEval scorer assets | GenEval runs |

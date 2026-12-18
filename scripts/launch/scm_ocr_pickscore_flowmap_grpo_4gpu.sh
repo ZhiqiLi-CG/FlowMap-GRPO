@@ -51,9 +51,8 @@ if [[ -n "${LORA_PATH:-}" ]]; then
 fi
 
 ARGS=()
-if [[ -n "${MAX_TRAIN_STEPS:-}" ]]; then
-  ARGS+=("--config.max_train_steps=${MAX_TRAIN_STEPS}")
-fi
+# Paper checkpoint: step 1000. MAX_TRAIN_STEPS=0 trains without a limit.
+ARGS+=("--config.max_train_steps=${MAX_TRAIN_STEPS:-1000}")
 
 "${ACCELERATE_BIN}" launch \
   --config_file scripts/accelerate_configs/multi_gpu.yaml \

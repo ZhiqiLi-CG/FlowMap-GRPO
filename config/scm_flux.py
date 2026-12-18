@@ -128,6 +128,8 @@ def general_ocr_scm_flux_5step_bs6_group24_lr1e4_beta0_save10():
     config.checkpoint_inference.width = config.resolution
     config.checkpoint_inference.force = True
     config.checkpoint_inference.skip_ocr = False
+    # Final optimizer step; 0 trains without a limit. The launch scripts set the paper's step.
+    config.max_train_steps = 0
     return config
 
 

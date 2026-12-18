@@ -44,10 +44,9 @@ fi
 cd "${REPO_ROOT}"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 
-ARGS=()
-if [[ -n "${MAX_TRAIN_STEPS:-}" ]]; then
-  ARGS+=("--config.max_train_steps=${MAX_TRAIN_STEPS}")
-fi
+# Paper checkpoint: step 800. MAX_TRAIN_STEPS=0 trains without a limit.
+MAX_TRAIN_STEPS="${MAX_TRAIN_STEPS:-800}"
+ARGS=("--config.max_train_steps=${MAX_TRAIN_STEPS}")
 
 printf "MeanFlow OCR GRPO config: %s\n" "${CONFIG_NAME}" >&2
 printf "Processes: %s\n" "${NUM_PROCESSES}" >&2

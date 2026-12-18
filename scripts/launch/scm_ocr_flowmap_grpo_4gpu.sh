@@ -50,10 +50,12 @@ if [[ -n "${LORA_PATH:-}" ]]; then
   export SCM_GRPO_LORA_PATH="${LORA_PATH}"
 fi
 
+# Paper checkpoint: step 700. MAX_TRAIN_STEPS=0 trains without a limit.
 "${ACCELERATE_BIN}" launch \
   --config_file scripts/accelerate_configs/multi_gpu.yaml \
   --num_processes "${NPROC}" \
   --main_process_port "${MAIN_PROCESS_PORT}" \
   scripts/train_scm_flux.py \
   --config "${CONFIG}" \
+  --config.max_train_steps="${MAX_TRAIN_STEPS:-700}" \
   "$@"

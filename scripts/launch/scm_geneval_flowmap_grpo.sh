@@ -28,9 +28,10 @@ export GENEVAL_REWARD_BATCH_SIZE="${GENEVAL_REWARD_BATCH_SIZE:-64}"
 export TOKENIZERS_PARALLELISM="${TOKENIZERS_PARALLELISM:-false}"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 
+# Paper checkpoint: step 1000. MAX_TRAIN_STEPS=0 trains without a limit.
 exec "${ACCELERATE_BIN:-accelerate}" launch \
   --config_file scripts/accelerate_configs/multi_gpu.yaml \
   --num_processes "$NPROC" \
   --main_process_port "${MAIN_PROCESS_PORT:-29591}" \
   scripts/train_scm_flux_geneval.py \
-  --config "$CONFIG" "$@"
+  --config "$CONFIG" --config.max_train_steps="${MAX_TRAIN_STEPS:-1000}" "$@"

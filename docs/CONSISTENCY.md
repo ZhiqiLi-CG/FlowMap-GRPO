@@ -74,6 +74,12 @@ single-reward runs is enabled only by `prompt_fn = "three_tasks"`. Environment: 
 peft 0.17.0 (float32 LoRA weights), the GenEval run the GenEval environment with peft 0.10.0 (BF16 LoRA weights);
 see the README.
 
+**Training steps.** The paper runs were left running and the reported checkpoint was taken at a fixed step
+(README, "Training steps"). The launch scripts now pass that step as `--config.max_train_steps`, so a run ends
+there; the update at every step before it is unchanged. For this, `config/scm_flux.py` gained
+`config.max_train_steps = 0` in the sCM OCR / PickScore base entry (the trainer already read the field with
+default 0), and the SD3.5 script uses 1000 / 1500 / 1220 for OCR / PickScore / GenEval.
+
 **sCM GenEval launcher.** The paper run used 16 GPUs on two nodes with the entry
 `geneval_scm_flux_16a100_5step_bs3_group24_lr3e4_beta0_group48_acc12_save5_eval10_frombase`.
 `scm_geneval_flowmap_grpo.sh` selects it with `NPROC=16`; its default, `NPROC=8`, uses the 8-GPU entry of the same
