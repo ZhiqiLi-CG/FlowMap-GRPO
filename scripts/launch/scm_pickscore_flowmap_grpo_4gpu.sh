@@ -54,4 +54,5 @@ fi
   --num_processes "${NPROC}" \
   --main_process_port "${MAIN_PROCESS_PORT}" \
   scripts/train_scm_flux.py \
-  --config "${CONFIG}"
+  --config "${CONFIG}" \
+  "$@"

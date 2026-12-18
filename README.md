@@ -210,8 +210,18 @@ The script stops after `MAX_TRAIN_STEPS` optimizer steps (default 1000). The pap
 
 The sCM OCR / PickScore / OCR + PickScore scripts use GPUs 0-3 unless `CUDA_VISIBLE_DEVICES` is set.
 
-Except for `scm_ocr` and `scm_pickscore`, the scripts forward extra arguments to the trainer, so any
-`--config.<field>=<value>` overrides a config field, e.g.
+**GPU memory.** The sCM OCR entry trains 6 images per GPU without activation checkpointing and needs more than
+80 GB per GPU. On 80 GB GPUs add `--config.activation_checkpointing=True`, which lowers memory and leaves the
+update unchanged:
+
+```bash
+bash scripts/launch/scm_ocr_flowmap_grpo_4gpu.sh --config.activation_checkpointing=True
+```
+
+The 8-GPU entries and the other sCM entries run on 80 GB GPUs as they are.
+
+The scripts forward extra arguments to the trainer, so any `--config.<field>=<value>` overrides a config field,
+e.g.
 `TASK=ocr bash scripts/launch/anyflow_sd35_flowmap_grpo.sh --config.sample.num_batches_per_epoch=2` for a short
 test.
 

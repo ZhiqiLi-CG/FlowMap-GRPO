@@ -39,7 +39,8 @@ release and in its source branch under the same environment and compared field b
 every field except these path and name strings.
 
 **Launch scripts.** The MeanFlow and sCM scripts are the branches' scripts with `config/grpo.py:` replaced by the
-new config file (and, for MeanFlow GenEval, the new trainer name). `scm_geneval_flowmap_grpo.sh` and
+new config file (and, for MeanFlow GenEval, the new trainer name); `scm_ocr` and `scm_pickscore` also forward extra
+arguments to the trainer, as the other scripts do. `scm_geneval_flowmap_grpo.sh` and
 `anyflow_sd35_flowmap_grpo.sh` are new and call the trainers with the arguments of the original cluster scripts.
 
 **Three switches that let the families share one library.**
@@ -94,6 +95,30 @@ a single-reward config. Compared with the single-reward branches:
 
 `flow_grpo/pickscore_scorer.py` is the PickScore and OCR + PickScore branches' file and returns the PickScore
 logit; the copy on the OCR and GenEval branches, where PickScore is not a reward, divided it by 26.
+
+## Check runs
+
+Every run was started from this repository with its own configuration on 8 H100 GPUs (the sCM OCR, PickScore and
+OCR + PickScore entries on 4), trained for 20 optimizer steps and evaluated on the full test set, and the numbers
+were compared with the records of the original runs at the same step.
+
+| Run | Metric | This repository | Original run |
+| --- | --- | --- | --- |
+| MeanFlow OCR | OCR accuracy, step 20 (EMA) | 0.375 | 0.364 |
+| MeanFlow PickScore | PickScore, step 20 (EMA) | 21.051 | 21.040 |
+| MeanFlow GenEval | GenEval, step 0 | 0.501 | 0.504 (base model in the paper) |
+| MeanFlow OCR + PickScore | OCR / PickScore, step 20 (EMA) | 0.356 / 21.071 | base model 0.349 / 20.98 |
+| sCM OCR | OCR accuracy, step 20 (EMA) | 0.556 | 0.547 |
+| sCM PickScore | PickScore, step 20 (EMA) | 20.724 | 20.690 |
+| sCM GenEval | training-time accuracy, step 20 | 0.409 | 0.379 (0.35 to 0.42 over steps 20 to 160) |
+| sCM OCR + PickScore | OCR / PickScore, step 20 (EMA) | 0.547 / 20.670 | base model 0.490 / 20.35 |
+| SD3.5 OCR | OCR accuracy, step 20 (EMA / raw) | 0.577 / 0.568 | 0.583 / 0.577 |
+| SD3.5 PickScore | PickScore, step 20 (EMA / raw) | 21.731 / 21.736 | 21.735 / 21.745 |
+| SD3.5 GenEval | GenEval, step 0; step 20 (EMA / raw) | 0.7264; 0.7300 / 0.7253 | 0.7264; 0.7300 / 0.7253 |
+
+The sCM OCR check run used `--config.activation_checkpointing=True` to fit 80 GB GPUs. The sCM GenEval numbers are
+the accuracy the trainer logs with the scorer of that run, which is not the evaluation protocol of the paper's
+tables.
 
 ## Not included
 
