@@ -44,6 +44,7 @@ scripts/
   train_scm_flux_geneval.py       trainer for config/scm_flux_geneval.py
   train_sd35.py                   trainer for config/sd35.py
   launch/                         one launch script per run
+  inference.py                    sample and score a base model or a trained adapter
   demo/                           base-model inference and evaluation helpers
 flow_grpo/
   diffusers_patch/            samplers with log-probabilities (meanflow_*, scm_*)
@@ -234,13 +235,28 @@ The EMA LoRA adapters evaluated in the paper are on Hugging Face:
 huggingface-cli download zhiqilicg/FlowMap-GRPO --local-dir checkpoints/flowmap_grpo
 ```
 
-Each folder is a PEFT adapter for the transformer of its base flow map:
+`scripts/inference.py` samples a base model or an adapter with the 5-step sampler and can score the images with
+the OCR, PickScore or GenEval reward:
 
-```python
-from peft import PeftModel
+```bash
+# one prompt
+python scripts/inference.py --backbone meanflow \
+  --adapter checkpoints/flowmap_grpo/flux1lite_meanflow/ocr \
+  --prompt 'A storefront with a neon sign that reads "Flow Map"' --output-dir outputs/demo
 
-pipe.transformer = PeftModel.from_pretrained(pipe.transformer, "checkpoints/flowmap_grpo/flux1lite_meanflow/ocr")
+# OCR accuracy on the test prompts
+python scripts/inference.py --backbone meanflow \
+  --adapter checkpoints/flowmap_grpo/flux1lite_meanflow/ocr \
+  --prompt-file dataset/ocr/test.txt --reward ocr --output-dir outputs/meanflow_ocr
+
+# GenEval score on the test prompts (GenEval environment)
+python scripts/inference.py --backbone meanflow \
+  --adapter checkpoints/flowmap_grpo/flux1lite_meanflow/geneval \
+  --prompt-file dataset/geneval/test_metadata.jsonl --reward geneval --output-dir outputs/meanflow_geneval
 ```
+
+`--backbone` is `meanflow`, `scm` or `sd35`; without `--adapter` the base model is sampled. Images go to
+`<output-dir>/images`, per-prompt rewards to `records.jsonl` and the mean to `metrics.json`.
 
 ## Citation
 
