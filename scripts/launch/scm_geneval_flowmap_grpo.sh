@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Flow-Map GRPO on FLUX.1-lite sCM with the GenEval reward.
-# The paper run used 16 GPUs (NPROC=16, on two nodes); NPROC=8 (default) runs the same epoch on 8 GPUs:
+# NPROC=8 (default) or NPROC=16; both run the same epoch:
 # 1152 rollouts and 2 optimizer steps per epoch in both. The *_eval1_* entries of the config file evaluate
 # after every optimizer step and are for short tests.
 set -euo pipefail
@@ -21,7 +21,7 @@ export REWARD_RUNTIME_ROOT="${REWARD_RUNTIME_ROOT:-$PWD/outputs/scm_geneval}"
 export GENEVAL_MMDET_CONFIG="${GENEVAL_MMDET_CONFIG:-$PWD/third_party/mmdetection/configs/mask2former/mask2former_swin-s-p4-w7-224_lsj_8x2_50e_coco.py}"
 export GENEVAL_MASK2FORMER_CHECKPOINT="${GENEVAL_MASK2FORMER_CHECKPOINT:-$PWD/checkpoints/geneval/mask2former_swin-s-p4-w7-224_lsj_8x2_50e_coco.pth}"
 export GENEVAL_CLIP_CKPT="${GENEVAL_CLIP_CKPT:-$PWD/checkpoints/geneval/ViT-L-14.pt}"
-# The scorer this run was trained with; see docs/CONSISTENCY.md. "default" selects flow_grpo/geneval_scorer.py.
+# The scorer this run was trained with. "default" selects flow_grpo/geneval_scorer.py.
 export GENEVAL_SCORER_IMPL="${GENEVAL_SCORER_IMPL:-scm_legacy}"
 export GENEVAL_COLOR_NUM_WORKERS="${GENEVAL_COLOR_NUM_WORKERS:-0}"
 export GENEVAL_REWARD_BATCH_SIZE="${GENEVAL_REWARD_BATCH_SIZE:-64}"

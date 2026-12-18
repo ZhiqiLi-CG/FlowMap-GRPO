@@ -42,7 +42,7 @@ T2I_DISTILL_ROOT = REPO_ROOT / "third_party" / "T2I-Distill"
 sys.path.insert(0, str(T2I_DISTILL_ROOT))
 
 import flow_grpo.prompts
-# The sCM GenEval run was trained with flow_grpo/geneval_scorer_scm_legacy.py (see docs/CONSISTENCY.md).
+# The sCM GenEval run was trained with flow_grpo/geneval_scorer_scm_legacy.py.
 os.environ.setdefault("GENEVAL_SCORER_IMPL", "scm_legacy")
 import flow_grpo.rewards
 from flow_grpo.diffusers_patch.scm_flux_pipeline_with_logprob import (

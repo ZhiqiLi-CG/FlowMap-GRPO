@@ -799,7 +799,7 @@ def main(_):
 
     # Rollout, replay and checkpoint recomputation must pick the same SDPA kernel: with autograd on, PyTorch may
     # switch from efficient attention to Flash, and the BF16 rounding difference exceeds the 1e-4 PPO clip range
-    # before any update (docs/REPLAY_AUDIT.md on meanflow_GenEval_flowmap_grpo). Keep Flash (+ math fallback) only.
+    # before any update. Keep Flash (+ math fallback) only.
     torch.backends.cuda.enable_mem_efficient_sdp(False)
     if hasattr(torch.backends.cuda, "enable_cudnn_sdp"):  # absent in the GenEval venv's torch 2.1
         torch.backends.cuda.enable_cudnn_sdp(False)

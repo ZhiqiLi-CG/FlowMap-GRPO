@@ -238,7 +238,7 @@ def _geneval_images_to_pil(images):
 
 def geneval_score(device):
     """Computes GenEval reward in the current rank process."""
-    # GENEVAL_SCORER_IMPL=scm_legacy selects the scorer the sCM GenEval run was trained with (see docs/CONSISTENCY.md).
+    # GENEVAL_SCORER_IMPL=scm_legacy selects the scorer the sCM GenEval run was trained with.
     if os.environ.get("GENEVAL_SCORER_IMPL", "default") == "scm_legacy":
         from flow_grpo.geneval_scorer_scm_legacy import GenEvalScorer
     else:

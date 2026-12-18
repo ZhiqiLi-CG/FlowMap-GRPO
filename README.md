@@ -2,7 +2,7 @@
 
 Official code for **Flow-Map GRPO: Reinforcement Learning for Few-Step Flow-Map Generators via Anchored Stochastic Composition**.
 
-[Paper](https://arxiv.org/abs/2607.00535) · [Project page](https://zhiqili-cg.github.io/FlowMap-GRPO-Project/)
+[Paper](https://arxiv.org/abs/2607.00535) · [Project page](https://zhiqili-cg.github.io/FlowMap-GRPO-Project/) · [Trained adapters](https://huggingface.co/zhiqilicg/FlowMap-GRPO)
 
 Flow-Map GRPO fine-tunes few-step flow-map generators (MeanFlow, sCM, AnyFlow) directly with a reward. Each
 sampling step becomes a stochastic transition with a tractable likelihood, built by anchored stochastic flow-map
@@ -24,7 +24,7 @@ This repository contains the training code for every backbone and reward in the 
 - [Checkpoints and data](#checkpoints-and-data)
 - [Training](#training)
 - [Outputs and evaluation](#outputs-and-evaluation)
-- [Relation to the paper runs](#relation-to-the-paper-runs)
+- [Trained adapters](#trained-adapters)
 - [Citation](#citation)
 - [Acknowledgements](#acknowledgements)
 
@@ -54,15 +54,11 @@ flow_grpo/
   geneval_scorer.py           in-process GenEval scorer
 dataset/                      prompts: ocr, pickscore, geneval, drawbench
 third_party/                  T2I-Distill (MeanFlow / sCM models), MeanFlowNFT (SD3.5 flow-map embedding)
-docs/CONSISTENCY.md           where each file comes from and how it relates to the paper runs
 ```
-
-Each trainer is kept as it was run for its experiments, so the five trainers share the library in `flow_grpo/`
-but are not merged into one script.
 
 ## Installation
 
-Linux, Python 3.10, NVIDIA GPUs with BF16 support. The paper runs used 4 or 8 GPUs per run.
+Linux, Python 3.10, 8 NVIDIA GPUs with 80 GB of memory.
 
 **OCR, PickScore and OCR + PickScore**
 
@@ -78,15 +74,9 @@ PaddleOCR downloads its English detection and recognition models on first use. P
 (`yuvalkirstain/PickScore_v1`) and its CLIP processor (`laion/CLIP-ViT-H-14-laion2B-s32B-b79K`) come from Hugging
 Face; download them once before training, because the sCM launch scripts set `HF_HUB_OFFLINE=1` by default.
 
-The MeanFlow OCR / PickScore launch scripts start the trainer with `conda run -n flow_grpo`; set
-`FLOWMAP_CONDA_ENV` if your environment has another name.
-
 **SD3.5 AnyFlow, OCR and PickScore**
 
-The SD3.5 OCR and PickScore runs of the paper used newer libraries than `setup.py` pins: torch 2.6.0,
-diffusers 0.38.0.dev0, transformers 4.57.0 and peft 0.17.0, with the PaddleOCR packages above. The peft version
-matters: with peft 0.17 the LoRA weights are trained in float32, as in those runs, while peft 0.10 keeps them in
-BF16. Install these four versions in a copy of the environment for the two runs.
+Use a copy of the environment above with torch 2.6.0, diffusers 0.38.0.dev0, transformers 4.57.0 and peft 0.17.0.
 
 **GenEval**
 
@@ -106,24 +96,19 @@ git clone --depth 1 --branch v2.28.2 https://github.com/open-mmlab/mmdetection.g
 python -m pip install --no-build-isolation ./third_party/mmdetection
 ```
 
-mmcv 1.7.1 builds with C++14 by default and PyTorch 2.1 headers need C++17; if the build fails, set the C++
-standard to 17 in `third_party/mmcv/setup.py`. MMDetection 3.x does not work with this scorer.
+MMDetection 3.x does not work with this scorer. The SD3.5 three-reward run needs this environment plus the
+PaddleOCR packages.
 
-The SD3.5 three-reward run needs this environment plus the PaddleOCR packages; the environment of that run had
-`protobuf 3.20.3` and `opencv-python-headless`.
-
-**Weights & Biases.** All trainers log to Weights & Biases (project `flow_grpo`). Log in first, or set
-`WANDB_MODE=offline`; the MeanFlow GenEval launch script requires online mode and a key in `WANDB_API_KEY` or
-`WANDB_API_KEY_FILE`.
+**Weights & Biases.** All trainers log to Weights & Biases (project `flow_grpo`); log in before training.
 
 ## Checkpoints and data
 
 | What | Where to get it | Default location |
 | --- | --- | --- |
-| FLUX.1-lite base | [Freepik/flux.1-lite-8B](https://huggingface.co/Freepik/flux.1-lite-8B) | `checkpoints/flux1lite` (the OCR / PickScore configs fall back to the Hugging Face id when no path is exported) |
+| FLUX.1-lite base | [Freepik/flux.1-lite-8B](https://huggingface.co/Freepik/flux.1-lite-8B) | `checkpoints/flux1lite` |
 | MeanFlow student | `flux1lite_meanflow.pt` from [Alibaba-DAMO-Academy/T2I-Distill](https://huggingface.co/Alibaba-DAMO-Academy/T2I-Distill) | `checkpoints/T2I-Distill/flux1lite_meanflow.pt` |
 | sCM student | `flux1lite_scm.pt` from the same repository | `checkpoints/T2I-Distill/flux1lite_scm.pt` |
-| SD3.5-Medium | [stabilityai/stable-diffusion-3.5-medium](https://huggingface.co/stabilityai/stable-diffusion-3.5-medium) (the paper runs used revision `b940f670f0eda2d07fbb75229e779da1ad11eb80`) | Hugging Face id, or a local directory |
+| SD3.5-Medium | [stabilityai/stable-diffusion-3.5-medium](https://huggingface.co/stabilityai/stable-diffusion-3.5-medium) | Hugging Face id, or a local directory |
 | AnyFlow SD3.5 LoRAs | `anyflow_pretrain/generator_ema.pt` and `anyflow_onpolicy/generator_ema.pt`, released with [MeanFlowNFT](https://github.com/Harahan/MeanFlowNFT) | `checkpoints/MeanFlowNFT_hf/` |
 | Mask2Former (GenEval) | [Swin-S COCO checkpoint](https://download.openmmlab.com/mmdetection/v2.0/mask2former/mask2former_swin-s-p4-w7-224_lsj_8x2_50e_coco/mask2former_swin-s-p4-w7-224_lsj_8x2_50e_coco_20220504_001756-743b7d99.pth) | `checkpoints/geneval/mask2former_swin-s-p4-w7-224_lsj_8x2_50e_coco.pth` |
 | CLIP ViT-L/14 (GenEval) | OpenAI CLIP, e.g. through `open_clip` | `checkpoints/geneval/ViT-L-14.pt` |
@@ -147,8 +132,8 @@ The prompt sets are in `dataset/`: `ocr` and `pickscore` (`train.txt`, `test.txt
 
 ## Training
 
-Every run has one launch script. Run them from the repository root; paths are set with environment variables and
-default to the locations in the table above.
+Every run has one launch script for 8 GPUs. Run them from the repository root; paths are set with environment
+variables and default to the locations in the table above.
 
 ### FLUX.1-lite MeanFlow
 
@@ -162,8 +147,7 @@ bash scripts/launch/meanflow_ocr_pickscore_flowmap_grpo_8gpu.sh  # OCR + PickSco
 bash scripts/launch/meanflow_geneval_flowmap_grpo.sh             # GenEval (GenEval environment)
 ```
 
-The `_4gpu` scripts run the same epoch on 4 GPUs (6 images per GPU per micro-batch instead of 3). The GenEval
-script takes `NPROC=8` (default) or `NPROC=4`.
+The `_4gpu` scripts run the same epoch on 4 GPUs.
 
 ### FLUX.1-lite sCM
 
@@ -171,15 +155,13 @@ script takes `NPROC=8` (default) or `NPROC=4`.
 export SCM_FLUX_MODEL_PATH=checkpoints/flux1lite
 export SCM_CHECKPOINT_PATH=checkpoints/T2I-Distill/flux1lite_scm.pt
 
-bash scripts/launch/scm_ocr_flowmap_grpo_4gpu.sh            # OCR
-bash scripts/launch/scm_pickscore_flowmap_grpo_4gpu.sh      # PickScore
-bash scripts/launch/scm_ocr_pickscore_flowmap_grpo_4gpu.sh  # OCR + PickScore
-bash scripts/launch/scm_geneval_flowmap_grpo.sh             # GenEval (GenEval environment, 8 GPUs)
+bash scripts/launch/scm_ocr_flowmap_grpo_8gpu.sh            # OCR
+bash scripts/launch/scm_pickscore_flowmap_grpo_8gpu.sh      # PickScore
+bash scripts/launch/scm_ocr_pickscore_flowmap_grpo_8gpu.sh  # OCR + PickScore
+bash scripts/launch/scm_geneval_flowmap_grpo.sh             # GenEval (GenEval environment)
 ```
 
-The sCM GenEval script reads `REWARD_FLUX1_LITE_MODEL` and `REWARD_SCM_CHECKPOINT` for the two model paths (same
-default locations). The paper run used 16 GPUs; `NPROC=16` selects that entry, and the default `NPROC=8` runs the
-same epoch (1152 rollouts, two optimizer steps) on 8 GPUs.
+The GenEval script reads the two model paths from `REWARD_FLUX1_LITE_MODEL` and `REWARD_SCM_CHECKPOINT`.
 
 ### SD3.5-Medium AnyFlow
 
@@ -210,32 +192,15 @@ the EMA weights of the checkpoint at that step.
 
 ### Common options
 
-| Variable | Meaning | Read by |
-| --- | --- | --- |
-| `RESUME_FROM` | checkpoint directory to resume from (LoRA, optimizer and trainer state) | all scripts except `scm_geneval` |
-| `LORA_PATH` | start from an external LoRA instead of the base model | MeanFlow scripts, sCM OCR / PickScore / OCR + PickScore |
-| `MAX_TRAIN_STEPS` | stop after this many optimizer steps (default: the paper's step, see above; 0 = no limit) | all scripts |
-| `CONFIG` | another entry: `config/<file>.py:<name>` for the sCM scripts, the entry name for `anyflow_sd35` | sCM scripts, `anyflow_sd35` |
-| `FLOWMAP_GRPO_OUTPUT_ROOT` | where runs are written (`REWARD_RUNTIME_ROOT` for `scm_geneval`, `ANYFLOW_SD35_OUTPUT_ROOT` for `anyflow_sd35`) | |
-| `GENEVAL_MMDET_CONFIG`, `GENEVAL_MASK2FORMER_CHECKPOINT`, `GENEVAL_CLIP_CKPT` | GenEval scorer assets | GenEval runs |
-| `MEANFLOW_WANDB_ENTITY`, `MEANFLOW_WANDB_PROJECT`, `WANDB_API_KEY_FILE` | Weights & Biases settings | `meanflow_geneval` |
+| Variable | Meaning |
+| --- | --- |
+| `RESUME_FROM` | checkpoint directory to resume from |
+| `LORA_PATH` | start from an external LoRA instead of the base model |
+| `MAX_TRAIN_STEPS` | final optimizer step |
+| `FLOWMAP_GRPO_OUTPUT_ROOT` | where runs are written (`REWARD_RUNTIME_ROOT` for sCM GenEval, `ANYFLOW_SD35_OUTPUT_ROOT` for SD3.5) |
+| `GENEVAL_MMDET_CONFIG`, `GENEVAL_MASK2FORMER_CHECKPOINT`, `GENEVAL_CLIP_CKPT` | GenEval scorer files |
 
-The sCM OCR / PickScore / OCR + PickScore scripts use GPUs 0-3 unless `CUDA_VISIBLE_DEVICES` is set.
-
-**GPU memory.** The sCM OCR entry trains 6 images per GPU without activation checkpointing and needs more than
-80 GB per GPU. On 80 GB GPUs add `--config.activation_checkpointing=True`, which lowers memory and leaves the
-update unchanged:
-
-```bash
-bash scripts/launch/scm_ocr_flowmap_grpo_4gpu.sh --config.activation_checkpointing=True
-```
-
-The 8-GPU entries and the other sCM entries run on 80 GB GPUs as they are.
-
-The scripts forward extra arguments to the trainer, so any `--config.<field>=<value>` overrides a config field,
-e.g.
-`TASK=ocr bash scripts/launch/anyflow_sd35_flowmap_grpo.sh --config.sample.num_batches_per_epoch=2` for a short
-test.
+Extra arguments are forwarded to the trainer, so `--config.<field>=<value>` overrides any config field.
 
 The shared settings of all runs: 512 × 512 images, 5 sampling steps of which 4 are stochastic transitions and the
 last is a deterministic jump, groups of 24 rollouts per prompt, 48 groups per epoch, LoRA rank 64, learning rate
@@ -254,12 +219,28 @@ OCR + PickScore runs also score PickScore on the PickScore test prompts.
 (`compare_meanflow_flux_ocr_checkpoint`), `full_eval_t2i_distill_cfg_sweep`, `dump_meanflow_step_samples`, and
 `check_geneval_reward`, which checks the GenEval scorer setup.
 
-## Relation to the paper runs
+## Trained adapters
 
-The code here is assembled from the development branches the experiments were run on. Trainers, samplers and
-reward code are byte-identical to those branches except for a small number of listed edits (default paths, and
-three switches that let the families share one library). [docs/CONSISTENCY.md](docs/CONSISTENCY.md) lists the
-source of every file, every edit, and how the resolved configurations were checked against the originals.
+The EMA LoRA adapters evaluated in the paper are on Hugging Face:
+[zhiqilicg/FlowMap-GRPO](https://huggingface.co/zhiqilicg/FlowMap-GRPO).
+
+| Backbone | OCR | PickScore | GenEval | OCR + PickScore |
+| --- | --- | --- | --- | --- |
+| FLUX.1-lite MeanFlow | `flux1lite_meanflow/ocr` | `flux1lite_meanflow/pickscore` | `flux1lite_meanflow/geneval` | `flux1lite_meanflow/ocr_pickscore` |
+| FLUX.1-lite sCM | `flux1lite_scm/ocr` | `flux1lite_scm/pickscore` | `flux1lite_scm/geneval` | `flux1lite_scm/ocr_pickscore` |
+| SD3.5-Medium AnyFlow | `sd35_anyflow/ocr` | `sd35_anyflow/pickscore` | `sd35_anyflow/geneval` | n/a |
+
+```bash
+huggingface-cli download zhiqilicg/FlowMap-GRPO --local-dir checkpoints/flowmap_grpo
+```
+
+Each folder is a PEFT adapter for the transformer of its base flow map:
+
+```python
+from peft import PeftModel
+
+pipe.transformer = PeftModel.from_pretrained(pipe.transformer, "checkpoints/flowmap_grpo/flux1lite_meanflow/ocr")
+```
 
 ## Citation
 

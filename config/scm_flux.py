@@ -296,3 +296,54 @@ def ocr_pickscore_scm_flux_5step_bs6_group24_lr3e4_beta0_group48_resume():
     config.save_dir = config.save_dir.replace("-noresume-", "-resume-")
     config.checkpoint_inference.output_root = f"{config.save_dir}/checkpoint_compare"
     return config
+
+
+def _apply_scm_8gpu_schedule(config):
+    # 8 processes x 3 images form one 24-image prompt group per rollout batch, as 4 x 6 does in the 4-GPU
+    # entries: 48 groups and two optimizer steps per epoch in both.
+    config.sample.train_batch_size = 3
+    config.train.batch_size = 3
+    config.sample.test_batch_size = 2
+    config.sample.num_batches_per_epoch = 48
+    config.train.gradient_accumulation_steps = 24
+    config.run_name = f"{config.run_name}_8gpu"
+    config.save_dir = config.save_dir.replace("-bs6-", "-bs3-8gpu-")
+    config.checkpoint_inference.output_root = f"{config.save_dir}/checkpoint_compare"
+    return config
+
+
+def _scm_8gpu_resume(config, task):
+    resume_from = _env_optional_path("SCM_GRPO_RESUME_FROM")
+    if resume_from is None:
+        raise ValueError(f"SCM_GRPO_RESUME_FROM is required by the {task} resume config")
+    config.resume_from = resume_from
+    config.run_name = config.run_name.replace("_noresume", "_resume")
+    config.save_dir = config.save_dir.replace("-noresume-", "-resume-")
+    config.checkpoint_inference.output_root = f"{config.save_dir}/checkpoint_compare"
+    return config
+
+
+def general_ocr_scm_flux_5step_bs3_group24_lr3e4_beta0_group48_8gpu_noresume():
+    return _apply_scm_8gpu_schedule(general_ocr_scm_flux_5step_bs6_group24_lr3e4_beta0_group48_noresume())
+
+
+def general_ocr_scm_flux_5step_bs3_group24_lr3e4_beta0_group48_8gpu_resume():
+    return _scm_8gpu_resume(general_ocr_scm_flux_5step_bs3_group24_lr3e4_beta0_group48_8gpu_noresume(), "OCR")
+
+
+def pickscore_scm_flux_5step_bs3_group24_lr3e4_beta0_group48_8gpu_noresume():
+    return _apply_scm_8gpu_schedule(pickscore_scm_flux_5step_bs6_group24_lr3e4_beta0_group48_noresume())
+
+
+def pickscore_scm_flux_5step_bs3_group24_lr3e4_beta0_group48_8gpu_resume():
+    return _scm_8gpu_resume(pickscore_scm_flux_5step_bs3_group24_lr3e4_beta0_group48_8gpu_noresume(), "PickScore")
+
+
+def ocr_pickscore_scm_flux_5step_bs3_group24_lr3e4_beta0_group48_8gpu_noresume():
+    return _apply_scm_8gpu_schedule(ocr_pickscore_scm_flux_5step_bs6_group24_lr3e4_beta0_group48_noresume())
+
+
+def ocr_pickscore_scm_flux_5step_bs3_group24_lr3e4_beta0_group48_8gpu_resume():
+    return _scm_8gpu_resume(
+        ocr_pickscore_scm_flux_5step_bs3_group24_lr3e4_beta0_group48_8gpu_noresume(), "OCR+PickScore"
+    )
