@@ -1,0 +1,26 @@
+# Local GenEval and MeanFlow GRPO. Install CUDA PyTorch first (README section 1).
+# MMDetection 2.x and mmcv-full 1.x are installed separately against that Torch.
+torch==2.1.2
+torchvision==0.16.2
+accelerate==1.4.0
+diffusers==0.33.1
+transformers==4.40.0
+peft==0.10.0
+huggingface-hub==0.29.1
+tokenizers==0.19.1
+safetensors==0.8.0
+sentencepiece==0.2.2
+numpy==1.26.4
+pillow==11.3.0
+einops==0.8.1
+absl-py==2.5.0
+ml_collections==1.1.0
+tqdm==4.67.1
+wandb==0.22.3
+protobuf==5.29.6
+requests==2.34.2
+open-clip-torch==2.31.0
+clip-benchmark==1.6.1
+opencv-python==4.11.0.86
+# mmcv 1.x Config compatibility (newer yapf removed verify=True).
+yapf==0.40.1

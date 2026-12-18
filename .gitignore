@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.idea/
+.vscode/
+.DS_Store
+
+# model weights, run outputs, credentials
+checkpoints/
+logs/
+outputs/
+wandb/
+.wandb_api_key
+
+# installed separately for the GenEval reward
+third_party/mmcv/
+third_party/mmdetection/
